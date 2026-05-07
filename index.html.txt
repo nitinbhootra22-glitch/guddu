@@ -1,0 +1,420 @@
+python3 << 'EOF'
+from PIL import Image, ExifTags
+import base64, io
+
+def load_img(path):
+    img = Image.open(path).convert("RGB")
+    try:
+        exif = img._getexif()
+        if exif:
+            for tag, val in exif.items():
+                if ExifTags.TAGS.get(tag) == 'Orientation':
+                    if val == 3: img = img.rotate(180, expand=True)
+                    elif val == 6: img = img.rotate(270, expand=True)
+                    elif val == 8: img = img.rotate(90, expand=True)
+                    break
+    except: pass
+    img.thumbnail((600, 700))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=75)
+    return base64.b64encode(buf.getvalue()).decode()
+
+imgs = [
+    load_img("/mnt/user-data/uploads/1000118835.jpeg"),
+    load_img("/mnt/user-data/uploads/IMG_1318.jpeg"),
+    load_img("/mnt/user-data/uploads/IMG_4394.jpeg"),
+    load_img("/mnt/user-data/uploads/1000091433.jpeg"),
+]
+
+html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Guddu 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Dancing+Script:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--rose:#c8415a;--rose-light:#f7c5ce;--gold:#c9a84c;--dark:#1a0a0e;--cream:#fdf6f0}
+body{font-family:'Lato',sans-serif;background:var(--cream);min-height:100vh;overflow-x:hidden}
+
+/* Hidden YouTube iframe */
+#yt-player{position:fixed;width:1px;height:1px;top:-9999px;left:-9999px;opacity:0;pointer-events:none}
+
+/* Music button */
+.music-btn{
+  position:fixed;top:18px;right:18px;z-index:200;
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.4);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  cursor:pointer;transition:all 0.3s;backdrop-filter:blur(4px);
+}
+.music-btn span{font-size:18px;line-height:1}
+.music-btn small{font-size:7px;color:rgba(201,168,76,0.8);letter-spacing:1px;margin-top:1px}
+.music-btn:hover{background:rgba(201,168,76,0.22)}
+.music-btn.playing{animation:musicPulse 1.8s ease-in-out infinite}
+@keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0.3)}50%{box-shadow:0 0 0 10px rgba(201,168,76,0)}}
+
+/* Song tag */
+.song-tag{
+  position:fixed;top:18px;left:18px;z-index:200;
+  background:rgba(26,10,14,0.75);border:1px solid rgba(201,168,76,0.25);
+  border-radius:20px;padding:6px 14px;
+  font-size:11px;color:rgba(255,255,255,0.6);
+  letter-spacing:1px;backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:7px;
+  transition:opacity 0.5s;
+}
+.song-tag .note{font-size:14px;animation:noteSway 1.5s ease-in-out infinite}
+@keyframes noteSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.song-tag.light{background:rgba(255,240,242,0.75);color:rgba(100,50,60,0.7);border-color:rgba(200,65,90,0.2)}
+
+/* Petals */
+.petals-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.petal{position:absolute;top:-60px;font-size:16px;animation:fallDown linear infinite;opacity:0.5}
+@keyframes fallDown{0%{transform:translateY(-60px) rotate(0deg);opacity:0.7}100%{transform:translateY(110vh) rotate(400deg);opacity:0}}
+
+/* Pages */
+.page{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:70px 28px 60px;text-align:center;position:relative;z-index:1}
+.page.active{display:flex;animation:fadeSlide 0.9s cubic-bezier(0.25,0.46,0.45,0.94) both}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+#p1{background:linear-gradient(180deg,#1a0a0e 0%,#2d0f18 50%,#3d1520 100%)}
+.sb1{background:linear-gradient(160deg,#fff0f2,#fde8ec)}
+.sb2{background:linear-gradient(160deg,#f5f0ff,#ede8ff)}
+.sb3{background:linear-gradient(160deg,#fff8f0,#ffeedd)}
+.sb4{background:linear-gradient(160deg,#f0fff5,#e0f7e8)}
+.sb5{background:linear-gradient(160deg,#fff0f8,#ffe0f0)}
+#p7,#p8{background:linear-gradient(180deg,#1a0a0e,#2d0f18)}
+
+/* P1 elements */
+.p1-tagline{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+.p1-photo-wrap{position:relative;margin:20px 0 28px}
+.p1-photo-wrap img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 10px rgba(201,168,76,0.08),0 20px 60px rgba(0,0,0,0.5)}
+.p1-ring{position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(201,168,76,0.25);animation:spinRing 10s linear infinite}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.p1-ring::before{content:'✦';position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:13px}
+.p1-ring::after{content:'✦';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:13px}
+.p1-title{font-family:'Dancing Script',cursive;font-size:54px;color:white;line-height:1.1;margin-bottom:8px}
+.p1-title span{color:var(--rose-light)}
+.p1-sub{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-bottom:8px;font-weight:300}
+.p1-song-hint{font-size:11px;color:rgba(201,168,76,0.6);letter-spacing:1px;margin-bottom:28px;font-style:italic}
+.btn-open{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:14px 44px;border-radius:2px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
+.btn-open:hover{background:var(--gold);color:var(--dark)}
+
+/* Sorry page elements */
+.chapter-label{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--rose);opacity:0.55;margin-bottom:14px}
+.divider-line{width:50px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:14px auto}
+.sorry-icon{font-size:46px;margin-bottom:10px}
+.sorry-heading{font-family:'Cormorant Garamond',serif;font-size:33px;font-weight:600;font-style:italic;color:var(--dark);line-height:1.25;margin-bottom:10px}
+.sorry-body{font-size:15px;line-height:1.85;color:#555;max-width:310px;font-weight:300;margin-bottom:6px}
+.sorry-heart{font-family:'Dancing Script',cursive;font-size:19px;color:var(--rose);margin-bottom:22px}
+
+/* Photo frames */
+.photo-frame{position:relative;margin:18px auto;width:fit-content}
+.photo-frame img{width:250px;height:290px;object-fit:cover;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,0.13);display:block}
+.photo-frame::before{content:'';position:absolute;inset:8px;border:1px solid rgba(201,168,76,0.3);border-radius:4px;pointer-events:none;z-index:2}
+.photo-caption{font-family:'Dancing Script',cursive;font-size:16px;color:var(--rose);margin-top:8px}
+.photo-duo{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.photo-duo .photo-frame img{width:130px;height:170px}
+.photo-duo .photo-frame:first-child{transform:rotate(-3deg);margin-top:18px}
+.photo-duo .photo-frame:last-child{transform:rotate(2deg)}
+
+/* Buttons */
+.btn-next{background:var(--rose);color:white;border:none;border-radius:2px;padding:13px 40px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;box-shadow:0 8px 24px rgba(200,65,90,0.28)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(200,65,90,0.38)}
+
+/* P7 */
+.question-title{font-family:'Dancing Script',cursive;font-size:50px;color:white;margin-bottom:4px}
+.question-sub{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:3px;margin-bottom:26px;font-weight:300;text-transform:uppercase}
+.photos-final{display:flex;gap:10px;justify-content:center;margin:0 0 26px}
+.photos-final img{width:105px;height:135px;object-fit:cover;border-radius:4px;border:2px solid rgba(201,168,76,0.35);box-shadow:0 10px 28px rgba(0,0,0,0.4)}
+.photos-final img:nth-child(1){transform:rotate(-4deg);margin-top:18px}
+.photos-final img:nth-child(3){transform:rotate(3deg);margin-top:10px}
+.question-msg{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;color:rgba(255,255,255,0.75);max-width:290px;line-height:1.7;margin-bottom:28px}
+.btns-wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn-forgive{background:var(--gold);color:var(--dark);border:none;border-radius:2px;padding:14px 40px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-weight:700}
+.btn-forgive:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(201,168,76,0.38)}
+.btn-no{background:transparent;color:rgba(255,255,255,0.35);border:1px solid rgba(255,255,255,0.15);border-radius:2px;padding:14px 32px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;position:relative}
+
+/* P8 */
+.big-heart{font-size:90px;animation:heartPulse 1.2s ease-in-out infinite}
+@keyframes heartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.forgiven-title{font-family:'Dancing Script',cursive;font-size:52px;color:var(--gold);margin:12px 0 6px}
+.forgiven-msg{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:rgba(255,255,255,0.65);max-width:290px;line-height:1.7}
+.forgiven-promise{margin-top:16px;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:4px;font-weight:300}
+
+/* Progress */
+.progress{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(200,65,90,0.2);transition:all 0.4s}
+.dot.active{background:var(--rose);transform:scale(1.4)}
+.dot.done{background:rgba(200,65,90,0.45)}
+.dot.gold-d{background:rgba(201,168,76,0.25)}
+.dot.gold-d.active{background:var(--gold);transform:scale(1.4)}
+
+/* Floats */
+.float-container{position:fixed;inset:0;pointer-events:none;z-index:999}
+.fh{position:absolute;animation:riseUp 3s ease-out forwards}
+@keyframes riseUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-280px)}}
+
+/* Music note floaters */
+.mnote{position:fixed;pointer-events:none;z-index:150;animation:noteFloat 2.8s ease-out forwards}
+@keyframes noteFloat{0%{opacity:0;transform:translateY(0) rotate(-10deg)}15%{opacity:1}100%{opacity:0;transform:translateY(-110px) rotate(15deg)}}
+</style>
+</head>
+<body>
+
+<!-- Hidden YouTube Player -->
+<iframe id="yt-player"
+  src="https://www.youtube.com/embed/LUgpPmj6nR8?autoplay=1&loop=1&playlist=LUgpPmj6nR8&controls=0&mute=0&enablejsapi=1"
+  allow="autoplay; encrypted-media"
+  frameborder="0">
+</iframe>
+
+<div class="petals-bg" id="petals"></div>
+<div class="float-container" id="floats"></div>
+
+<!-- Song tag -->
+<div class="song-tag" id="songTag">
+  <span class="note">♪</span>
+  <span>Khat — Navjot Ahuja</span>
+</div>
+
+<!-- Music toggle -->
+<div class="music-btn playing" id="musicBtn" onclick="toggleMusic()" title="Toggle music">
+  <span id="musicIcon">🎵</span>
+  <small id="musicLabel">KHAT</small>
+</div>
+
+<div class="progress" id="progress">
+  <div class="dot gold-d active" id="d1"></div>
+  <div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+  <div class="dot" id="d4"></div><div class="dot" id="d5"></div>
+  <div class="dot" id="d6"></div>
+  <div class="dot gold-d" id="d7"></div>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+  <p class="p1-tagline">a letter from my heart</p>
+  <div class="p1-photo-wrap">
+    <div class="p1-ring"></div>
+    <img src="data:image/jpeg;base64,""" + imgs[0] + """" alt="Us">
+  </div>
+  <h1 class="p1-title">For my<br><span>Guddu</span></h1>
+  <p class="p1-sub">something i made, just for you</p>
+  <p class="p1-song-hint">♪ tere liye ghar banaau... ♪</p>
+  <button class="btn-open" onclick="goTo(2)">Open my heart &nbsp;→</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page sb1" id="p2">
+  <p class="chapter-label">reason one of five</p>
+  <div class="sorry-icon">🥀</div>
+  <h2 class="sorry-heading">I hurt you<br>with my words</h2>
+  <div class="divider-line"></div>
+  <div class="photo-frame">
+    <img src="data:image/jpeg;base64,""" + imgs[1] + """" alt="Us">
+    <p class="photo-caption">us, always 💕</p>
+  </div>
+  <p class="sorry-body">Guddu, kabhi kabhi meri baatein tumhe hurt karti hain. Yeh soch ke dil bhar aata hai. Tumhara dard mujhe andar se tod deta hai — aur main jaanta hoon yeh sab meri galti thi.</p>
+  <p class="sorry-heart">Sachi sorry, Guddu 🥺</p>
+  <button class="btn-next" onclick="goTo(3)">Continue →</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page sb2" id="p3">
+  <p class="chapter-label">reason two of five</p>
+  <div class="sorry-icon">🌙</div>
+  <h2 class="sorry-heading">I didn't listen<br>the way you deserved</h2>
+  <div class="divider-line"></div>
+  <p class="sorry-body">Tum baat karte ho aur main theek se sunta nahi — yeh meri sabse badi galti hai. Tumhari har feeling, har baat sunna chahta hoon. Aage se poora dhyan dunga, promise. 🤞</p>
+  <p class="sorry-heart">Tumhara sunna meri zimmedari hai 💙</p>
+  <div class="photo-frame">
+    <img src="data:image/jpeg;base64,""" + imgs[3] + """" alt="Us">
+    <p class="photo-caption">my favourite smile 🌸</p>
+  </div>
+  <button class="btn-next" onclick="goTo(4)">Continue →</button>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page sb3" id="p4">
+  <p class="chapter-label">reason three of five</p>
+  <div class="sorry-icon">💔</div>
+  <h2 class="sorry-heading">I made too<br>many mistakes</h2>
+  <div class="divider-line"></div>
+  <p class="sorry-body">Bhot baar galti ho jati hai, lekin tumhe hurt karna kabhi bhi mera irada nahi tha. Har galti ke baad ek hi cheez dil mein aati hai — tumhe wapas khush karna. Tum sab kuch ho mere liye.</p>
+  <p class="sorry-heart">Dil se maafi maangta hoon 🙏</p>
+  <div class="photo-duo">
+    <div class="photo-frame"><img src="data:image/jpeg;base64,""" + imgs[0] + """" alt="Us"></div>
+    <div class="photo-frame"><img src="data:image/jpeg;base64,""" + imgs[1] + """" alt="Us"></div>
+  </div>
+  <button class="btn-next" onclick="goTo(5)">Continue →</button>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page sb4" id="p5">
+  <p class="chapter-label">reason four of five</p>
+  <div class="sorry-icon">🌿</div>
+  <h2 class="sorry-heading">I took you<br>for granted</h2>
+  <div class="divider-line"></div>
+  <div class="photo-frame">
+    <img src="data:image/jpeg;base64,""" + imgs[2] + """" alt="Guddu">
+    <p class="photo-caption">the most beautiful soul 🌸</p>
+  </div>
+  <p class="sorry-body">Guddu, tum itni sundar ho — andar se bhi, bahar se bhi. Bhagwan ne bahut pyaar se banaya hai tumko. Aur main kabhi kabhi bhool jaata hoon kitna lucky hoon jo tum meri zindagi mein ho.</p>
+  <p class="sorry-heart">I love youuu Guddu 😘</p>
+  <button class="btn-next" onclick="goTo(6)">Continue →</button>
+</div>
+
+<!-- PAGE 6 -->
+<div class="page sb5" id="p6">
+  <p class="chapter-label">reason five of five</p>
+  <div class="sorry-icon">🌹</div>
+  <h2 class="sorry-heading">I want to be<br>better for you</h2>
+  <div class="divider-line"></div>
+  <p class="sorry-body">Guddu, yeh sab isliye nahi keh raha ki tumhara dil pighla sakoon — yeh keh raha hoon kyunki sach mein feel karta hoon. Tumhare liye khud ko badalna chahta hoon. Aaj se koshish karunga ki koi galti na ho. Pakka. 💪</p>
+  <p class="sorry-heart">Abhi maaf kar do please 🥺🙏</p>
+  <button class="btn-next" onclick="goTo(7)">One last thing... 💌</button>
+</div>
+
+<!-- PAGE 7 -->
+<div class="page" id="p7">
+  <p class="p1-tagline" style="color:var(--gold)">the most important question</p>
+  <h2 class="question-title">So, Guddu...</h2>
+  <p class="question-sub">will you forgive me?</p>
+  <div class="photos-final">
+    <img src="data:image/jpeg;base64,""" + imgs[3] + """" alt="Us">
+    <img src="data:image/jpeg;base64,""" + imgs[0] + """" alt="Us">
+    <img src="data:image/jpeg;base64,""" + imgs[1] + """" alt="Us">
+  </div>
+  <p class="question-msg">I love you yrrr Guddu 😘😘<br>Itna pyaar karta hoon tumse,<br>please ek baar maaf kar do na...</p>
+  <div class="btns-wrap">
+    <button class="btn-forgive" onclick="forgiven()">Haan, maaf kiya 💕</button>
+    <button class="btn-no" id="noBtn" onclick="moveNo()">Nahi 😤</button>
+  </div>
+</div>
+
+<!-- PAGE 8 -->
+<div class="page" id="p8">
+  <div class="big-heart">💖</div>
+  <h2 class="forgiven-title">Thank you, Guddu!</h2>
+  <div class="divider-line"></div>
+  <p class="forgiven-msg">Tum duniya ki sabse acchi ho 😘<br>I love you so so much, Guddu.<br>Hamesha tumhara hoon. 💕</p>
+  <p class="forgiven-promise">✦ &nbsp; always yours &nbsp; ✦</p>
+</div>
+
+<script>
+// ── YOUTUBE MUSIC CONTROL ──
+let musicOn = true;
+const player = document.getElementById('yt-player');
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  const src = player.src;
+  if (!musicOn) {
+    // Mute by reloading with mute=1
+    player.src = src.replace('mute=0','mute=1');
+    document.getElementById('musicIcon').textContent = '🔇';
+    document.getElementById('musicLabel').textContent = 'MUTED';
+    document.getElementById('musicBtn').classList.remove('playing');
+  } else {
+    player.src = src.replace('mute=1','mute=0');
+    document.getElementById('musicIcon').textContent = '🎵';
+    document.getElementById('musicLabel').textContent = 'KHAT';
+    document.getElementById('musicBtn').classList.add('playing');
+  }
+  spawnNotes();
+}
+
+function spawnNotes() {
+  const notes = ['♪','♫','♩','♬'];
+  const btn = document.getElementById('musicBtn');
+  const rect = btn.getBoundingClientRect();
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'mnote';
+      el.textContent = notes[Math.floor(Math.random()*notes.length)];
+      el.style.cssText = `left:${rect.left-10+Math.random()*40}px;top:${rect.top}px;font-size:${14+Math.random()*8}px;color:rgba(201,168,76,0.9);z-index:300`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2900);
+    }, i * 200);
+  }
+}
+
+// Periodic music notes floating
+setInterval(() => { if (musicOn) spawnNotes(); }, 3000);
+
+// ── NAVIGATION ──
+let noCount = 0;
+const darkPages = [1,7,8];
+
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  updateDots(n);
+  // Update song tag style for light pages
+  const tag = document.getElementById('songTag');
+  if (darkPages.includes(n)) tag.className = 'song-tag';
+  else tag.className = 'song-tag light';
+  window.scrollTo(0,0);
+  spawnFloats(2);
+}
+
+function updateDots(n) {
+  const isDark = darkPages.includes(n);
+  for (let i=1;i<=7;i++) {
+    const d = document.getElementById('d'+i);
+    if (!d) continue;
+    d.className = 'dot';
+    if (isDark) d.classList.add('gold-d');
+    if (i < n) d.classList.add('done');
+    if (i === n) d.classList.add('active');
+  }
+  document.getElementById('progress').style.opacity = n===8?'0':'1';
+}
+
+const noTexts = ['Nahi 😤','Sochungi...','Pakka nahi...','Hmm 🤔','Chalo theek hai 😅'];
+function moveNo() {
+  noCount++;
+  const btn = document.getElementById('noBtn');
+  btn.textContent = noTexts[Math.min(noCount,noTexts.length-1)];
+  if (noCount >= 4) { btn.textContent = 'Chalo maaf kiya 💕'; btn.onclick = forgiven; return; }
+  const mx = Math.min(noCount*55,130), my = Math.min(noCount*25,70);
+  btn.style.transform = `translate(${(Math.random()-.5)*mx*2}px,${(Math.random()-.5)*my*2}px)`;
+}
+
+function forgiven() {
+  goTo(8);
+  document.getElementById('progress').style.display='none';
+  for (let i=0;i<55;i++) setTimeout(()=>spawnFloats(1),i*55);
+}
+
+function spawnFloats(n) {
+  const c = document.getElementById('floats');
+  const e = ['💕','💖','🌹','✨','💗','🌸','💝','❤️','💞','🌺'];
+  for (let i=0;i<n;i++) {
+    const el = document.createElement('div');
+    el.className = 'fh';
+    el.textContent = e[Math.floor(Math.random()*e.length)];
+    el.style.cssText = `left:${5+Math.random()*90}%;bottom:8%;font-size:${14+Math.random()*18}px;animation-delay:${Math.random()*.4}s;animation-duration:${2.5+Math.random()}s`;
+    c.appendChild(el);
+    setTimeout(()=>el.remove(),3600);
+  }
+}
+
+// Falling petals
+const pb = document.getElementById('petals');
+['🌸','🌹','🍃','🌷','✿'].forEach(p => {
+  for (let j=0;j<4;j++) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.textContent = p;
+    el.style.cssText = `left:${Math.random()*100}%;font-size:${11+Math.random()*9}px;animation-duration:${7+Math.random()*9}s;animation-delay:${Math.random()*10}s`;
+    pb.appendChild(el);
+  }
+});
+</script>
+</body>
+</html>"""
